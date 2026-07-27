@@ -1,0 +1,35 @@
+---
+- hosts: localhost
+  gather_facts: no
+
+  tasks:
+
+    - include_role:
+        name: inventory
+
+- name: Teste rulebook
+  hosts: Linux
+  gather_facts: no
+
+  tasks:
+
+    - include_role:
+        name: alertas
+
+- name: Teste rulebook
+  hosts: Windows
+  gather_facts: no
+  vars:
+    ansible_connection: winrm
+    ansible_winrm_user: "{{ winrm_user }}"
+    ansible_winrm_password: "{{ winrm_password }}"
+    ansible_winrm_port: 5985
+    ansible_winrm_transport: ntlm
+    ansible_winrm_read_timeout_sec: 120
+    ansible_winrm_operation_timeout_sec: 60
+    ansible_winrm_server_cert_validation: ignore
+
+  tasks:
+
+    - include_role:
+        name: alertas

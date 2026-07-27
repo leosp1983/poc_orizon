@@ -1,0 +1,27 @@
+- name: Limpando o diretório (Windows)
+  ansible.windows.win_file:
+    path: '{{dir}}\dummyfile.bin'
+    state: absent
+  ignore_errors: true
+  when: so == "windows" and dir is defined
+
+- name: Reinicializar serviço (Windows)
+  ansible.windows.win_service:
+    name: "{{service}}"
+    state: restarted
+  ignore_errors: true
+  when: so == "windows" and service is defined
+
+- name: Reinicializar serviço (Linux)
+  ansible.builtin.service:
+    name: "{{service}}"
+    state: restarted
+  ignore_errors: true
+  when: so == "systemd" and service is defined
+
+- name: Limpando o diretório (Linux)
+  ansible.builtin.file:
+    path: "{{dir}}/lixo.img"
+    state: absent
+  ignore_errors: true
+  when: so == "linux" and dir is defined

@@ -1,0 +1,31 @@
+- name: Validando se o host {{server}} alarmando é linux
+  wait_for:
+    host: "{{item}}"
+    port: 22
+    timeout: 10
+  ignore_errors: true
+  register: ssh
+  with_items: "{{server}}"
+
+- name: Validando se o host {{server}} alarmando é windows
+  wait_for:
+    host: "{{item}}"
+    port: 5985
+    timeout: 10
+  ignore_errors: true
+  register: winrm
+  with_items: "{{server}}"
+
+- name: Atribuindo o host ao grupo Linux
+  add_host:
+    name: "{{item.item}}"
+    groups: Linux
+  when: item.state is defined
+  with_items: "{{ssh.results}}"
+
+- name: Atribuindo o host ao grupo Windows
+  add_host:
+    name: "{{item.item}}"
+    groups: Windows
+  when: item.state is defined
+  with_items: "{{winrm.results}}"

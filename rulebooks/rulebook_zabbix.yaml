@@ -1,0 +1,65 @@
+---
+- name: Zabbix Test rulebook
+  hosts: EDA
+  sources:
+    - ansible.eda.webhook:
+        host: 0.0.0.0
+        port: 5000
+
+  rules:
+
+    - name: Alerta de uso acima de 90% (Linux)
+      condition: |
+        event.payload.event_tags.target[0] == "linux" and
+        event.payload.event_name is search("Space is critically low", ignorecase=true)
+      action:
+        run_job_template:
+          name: "poc_orizon"
+          organization: "Produção"
+          job_args:
+            extra_vars:
+              server: "{{ event.payload.host_ip }}"
+              dir: "{{ event.payload.event_tags.filesystem[0] }}"
+              so: "{{ event.payload.event_tags.target[0] }}"
+    
+    - name: Alerta de serviço parado (Linux)
+      condition: |
+        event.payload.event_tags.target[0] == "systemd" and
+        event.payload.event_name is search("Service is not running", ignorecase=true)
+      action:
+        run_job_template:
+          name: "poc_orizon"
+          organization: "Produção"
+          job_args:
+            extra_vars:
+              server: "{{ event.payload.host_ip }}"
+              service: "{{ event.payload.event_name.split(':')[1] | trim }}"
+              so: "{{ event.payload.event_tags.target[0] }}"
+    
+    - name: Alerta de serviço parado (Windows)
+      condition: |
+        event.payload.event_tags.target[0] == "windows" and
+        event.payload.event_name is search("is not running", ignorecase=true)
+      action:
+        run_job_template:
+          name: "poc_orizon"
+          organization: "Produção"
+          job_args:
+            extra_vars:
+              server: "{{ event.payload.host_ip }}"
+              service: "{{ event.payload.event_tags.service[0] }}"
+              so: "{{ event.payload.event_tags.target[0] }}"
+    
+    - name: Alerta de uso acima de 90% (Windows)
+      condition: |
+        event.payload.event_tags.target[0] == "windows" and
+        event.payload.operation_data is match("^Space used: 9", ignorecase=true) 
+      action:
+        run_job_template:
+          name: "poc_orizon"
+          organization: "Produção"
+          job_args:
+            extra_vars:
+              server: "{{ event.payload.host_ip }}"
+              dir: "{{ event.payload.event_tags.filesystem[0] }}"
+              so: "{{ event.payload.event_tags.target[0] }}"
